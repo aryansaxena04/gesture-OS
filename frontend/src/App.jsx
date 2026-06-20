@@ -54,7 +54,7 @@ export default function App() {
           <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
             GestureOS
           </h1>
-          <p className="text-slate-400 text-sm mt-1">AI Powered Hand Gesture Desktop Controller</p>
+          <p className="text-slate-400 text-sm mt-1">Hand Gesture Desktop Controller</p>
         </div>
         <span
           className={`px-3 py-1 rounded-full text-xs font-medium ${

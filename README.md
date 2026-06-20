@@ -1,6 +1,6 @@
-# GestureOS – AI Powered Hand Gesture Desktop Controller
+# GestureOS – Hand Gesture Desktop Controller
 
-Control your Windows desktop using hand gestures captured via webcam. Real-time hand tracking with MediaPipe, visualized in 3D with React Three Fiber, and mapped to desktop actions.
+Control your Windows desktop using hand gestures captured via webcam. Tracks hand landmarks with MediaPipe, renders a 3D hand model with React Three Fiber, and maps gestures to keyboard shortcuts.
 
 ## Architecture
 
@@ -161,39 +161,6 @@ git push -u origin main
 | `CONFIDENCE_THRESHOLD` | 0.85 | Min confidence to trigger action |
 | `SMOOTHING_FACTOR` | 0.6 | Landmark EMA smoothing (0-1) |
 
-## How It Works (in detail)
 
-### Frame Pipeline (30 FPS loop in `process_frames`)
-1. `camera.get_frame()` — returns latest frame from background thread (non-blocking)
-2. `cv2.flip(frame, 1)` — mirrors horizontally for natural feel
-3. `detector.process(frame)` — MediaPipe runs ML model → 21 landmarks
-4. `engine.smooth_landmarks()` — EMA smoothing on each landmark
-5. `engine.classify()` — decides which gesture from 7 options
-6. `engine.should_trigger()` — checks cooldown + confidence
-7. `actions.execute()` — runs the desktop action
-8. JPEG encode at 70% quality (reduces WebSocket payload 6x)
-9. `ws_manager.broadcast()` — sends to all connected browsers
 
-### Gesture Detection Logic
-Each gesture is defined by finger state (extended/curled):
-- **Thumb extended**: distance from tip to palm center > 0.1
-- **Other fingers extended**: tip y < DIP y (finger points up)
-- **Pinch**: thumb extended + thumb tip close to index tip (< 0.05) + other 3 curled
-- **Closed fist**: all 5 curled (count = 0)
-- **Swipe**: 10-frame window, total movement > 0.12, net direction > 0.1
 
-### 3D Hand (React Three Fiber)
-- 21 sphere joints + 20 cylinder bones matching MediaPipe topology
-- `useFrame()` lerps toward target positions at delta-based speed
-- Lambert material with skin color (#e8925a / #d48450)
-- OrbitControls for mouse rotation
-- No external .glb file needed
-
-## Future Improvements
-
-- [ ] Train ML classifier for more robust gesture recognition
-- [ ] Add macOS/Linux desktop action support
-- [ ] Custom gesture→action mapping UI
-- [ ] Gesture recording and replay
-- [ ] Electron wrapper for standalone desktop app
-- [ ] Multi-hand support
